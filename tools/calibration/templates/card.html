@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Label {{ position }}/{{ total }}{% endblock %}
+{% block content %}
+{% set done_share = (labelled / total * 100) | round(1) if total else 0 %}
+<div class="lb-progress" role="progressbar" aria-valuenow="{{ labelled }}" aria-valuemax="{{ total }}">
+  <span style="width: {{ done_share }}%"></span>
+</div>
+<p class="lb-count"><strong>{{ audience.title | replace(" briefing", "") }}</strong> reader
+  · item {{ position }} of {{ total }} · {{ labelled }} labelled · {{ total - labelled }} to go</p>
+
+<article class="lb-card">
+  <p class="meta">{{ insight.document.source.lab.name }} · {{ insight.document.published_at | day }}</p>
+  <p class="lb-text">{{ insight.text }}</p>
+  <p class="meta"><a href="{{ insight.document.url }}" target="_blank" rel="noopener">{{ insight.document.title }} &#8599;</a></p>
+</article>
+
+<form method="post" action="/{{ position }}?audience={{ audience.key }}" class="lb-rate">
+  {% for value, name, hint in scale %}
+  <button type="submit" formaction="/{{ position }}?audience={{ audience.key }}&amp;value={{ value }}" value="{{ value }}" class="lb-btn v{{ value }}{% if label.value == value %} chosen{% endif %}" title="{{ hint }}">
+    <span class="lb-num">{{ value }}</span>
+    <span class="lb-name">{{ name }}</span>
+    <span class="lb-hint">{{ hint }}</span>
+  </button>
+  {% endfor %}
+</form>
+
+<p class="lb-nav">
+  {% if position > 1 %}<a href="/{{ position - 1 }}?audience={{ audience.key }}" id="prev">&larr; Back</a>{% else %}<span></span>{% endif %}
+  <span class="meta">Keys: <kbd>1</kbd>&ndash;<kbd>5</kbd> to rate &middot; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to move &middot; <kbd>S</kbd> to skip</span>
+  {% if position < total %}<a href="/{{ position + 1 }}?audience={{ audience.key }}" id="next">Skip &rarr;</a>{% else %}<a href="/done?audience={{ audience.key }}" id="next">Finish &rarr;</a>{% endif %}
+</p>
+
+<details class="lb-reader">
+  <summary>Who you are reading as</summary>
+  <p class="pre">{{ reader }}</p>
+</details>
+<p class="meta">Rate it for this reader only. You can't see any model's score here, on purpose.</p>
+
+<script>
+document.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key >= "1" && event.key <= "5") {
+    const button = document.querySelector('button[value="' + event.key + '"]');
+    if (button) button.click();
+  } else if (event.key === "ArrowRight" || event.key.toLowerCase() === "s") {
+    const link = document.getElementById("next"); if (link) link.click();
+  } else if (event.key === "ArrowLeft") {
+    const link = document.getElementById("prev"); if (link) link.click();
+  }
+});
+</script>
+{% endblock %}

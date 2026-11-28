@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Insights{% endblock %}
+{% macro href() -%}
+  {%- set u = request.url.include_query_params(**kwargs) -%}{{ u.path }}?{{ u.query }}
+{%- endmacro %}
+{% block content %}
+<h1>Insights for {{ audience.title | replace(" briefing", "") }}</h1>
+<p class="hint"><span class="hint-tag">How to read this</span>
+  Every claim we pulled from a source, checked against its text, and scored for this reader by two
+  independent opinions: an LLM judge (1&ndash;5, with its reason) and Jev (yes/no questions, as probabilities).
+  The meter is their average; digests take what clears the bar of <b>{{ "%.2f" | format(bar) }}</b>.
+  Open <i>Why it's here</i> on any card to see both.</p>
+
+<div class="filters">
+  <div class="filter-row">
+    <span class="filter-label">Judge score</span>
+    <span class="pills">
+      {% for n in range(1, 6) %}<a href="{{ href(min_score=n) }}" {% if n == min_score %}aria-current="true"{% endif %}>{{ n }}{{ "" if n == 5 else "+" }}</a>{% endfor %}
+    </span>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Published</span>
+    <span class="pills">
+      {% for n in (7, 30, 90) %}<a href="{{ href(days=n) }}" {% if n == days %}aria-current="true"{% endif %}>{{ n }} days</a>{% endfor %}
+    </span>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Lab</span>
+    <span class="pills">
+      <a href="{{ request.url.path }}?{{ request.url.remove_query_params('lab').query }}" {% if not lab %}aria-current="true"{% endif %}>All</a>
+      {% for l in labs %}<a href="{{ href(lab=l.slug) }}" {% if l.slug == lab %}aria-current="true"{% endif %}>{{ l.name }}</a>{% endfor %}
+    </span>
+  </div>
+</div>
+
+<p class="meta">{{ rows | length }} insights, best first</p>
+{% for insight in rows %}
+{% set mine = insight.scores | selectattr("metric", "equalto", audience.key) | first %}
+{% set rel = relevance(mine) %}
+<article class="card insight" id="insight-{{ insight.id }}">
+  <div class="insight-head">
+    <div class="meter{% if rel >= bar %} passes{% endif %}" title="Relevance: the average of the judge and Jev">
+      <b>{{ "%.2f" | format(rel) }}</b><span>relevance</span>
+    </div>
+    <div>
+      <p class="chips">
+        <span class="chip lab">{{ insight.document.source.lab.name }}</span>
+        <span class="chip">{{ insight.document.kind | replace("_", " ") }}</span>
+        <span class="chip score s{{ mine.value }}">score {{ mine.value }}/5</span>
+        {% if rel >= bar %}<span class="chip sticker">in the digest pool</span>{% endif %}
+        <span class="meta">{{ insight.document.published_at | day }}</span>
+      </p>
+      <p class="insight-text">{{ insight.text }}</p>
+    </div>
+  </div>
+  <details>
+    <summary>Why it's here</summary>
+    <div class="opinions">
+      <section class="opinion">
+        <h3>The judge says {{ mine.value }}/5</h3>
+        <p class="reason">{{ mine.reason }}</p>
+      </section>
+      {% if mine.jev is not none %}
+      <section class="opinion">
+        <h3>Jev answers</h3>
+        <ul class="facts">
+          {% for fact in jev_facts(mine) %}
+          <li{% if fact.deciding %} class="deciding"{% endif %}>
+            <span class="q">{{ fact.label }}: <b>{{ "%.2f" | format(fact.probability) }}</b></span>
+            <span class="bar"><i style="width: {{ (fact.probability * 100) | round | int }}%"></i></span>
+            <span class="meta">confidence {{ (fact.confidence * 100) | round | int }}%{% if fact.deciding %} · deciding question{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </div>
+    {% if mine.jev is not none %}
+    <p class="meta math">Relevance {{ "%.2f" | format(rel) }}: the judge's {{ mine.value }}/5 ({{ "%.2f" | format((mine.value - 1) / 4) }}) and Jev's {{ "%.2f" | format(mine.jev) }}, averaged; the bar is {{ "%.2f" | format(bar) }}.</p>
+    {% endif %}
+    <p class="quote">&ldquo;{{ insight.quote }}&rdquo; <span class="ok">&#10003; found in the source</span></p>
+    <p class="meta">All scores:
+      {% for s in insight.scores | sort(attribute="metric") %}{{ s.metric }} {{ s.value }}{{ " · " if not loop.last }}{% endfor %}
+    </p>
+  </details>
+  <p class="meta">Source: <a href="{{ insight.document.url }}">{{ insight.document.title }}</a></p>
+</article>
+{% else %}
+<p class="empty">Nothing matches. Try a lower score or a longer window.</p>
+{% endfor %}
+{% endblock %}

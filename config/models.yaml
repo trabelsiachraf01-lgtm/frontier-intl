@@ -1,0 +1,40 @@
+# One entry per pipeline task. Change a line to swap a model; ids are OpenRouter slugs.
+# reasoning_effort: optional; must be a level the model supports.
+# score is a different vendor from extract, so the judge doesn't share the extractor's blind spots.
+
+
+summarize:
+  model: openai/gpt-6-luna
+  reasoning_effort: low
+  max_output_tokens: 3000
+
+# The extractor's web_search tool: one small call with OpenRouter's search per query.
+web_search:
+  model: openai/gpt-6-luna
+  reasoning_effort: low
+  max_output_tokens: 1500
+
+extract:
+  model: openai/gpt-6-luna
+  reasoning_effort: medium
+  max_output_tokens: 6000
+
+score:
+  model: z-ai/glm-5.3-flash
+  reasoning_effort: high
+  max_output_tokens: 4000
+
+# Jev is a decision model: it returns a probability for each yes/no question, not text.
+jev:
+  model: typesafe/jev-1.13
+
+report:
+  model: openai/gpt-6-luna
+  reasoning_effort: high
+  max_output_tokens: 16000
+
+# The talent agent: searches the web for people moving between tracked companies, twice a day.
+track_moves:
+  model: openai/gpt-6-luna
+  reasoning_effort: medium
+  max_output_tokens: 6000

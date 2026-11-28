@@ -1,0 +1,56 @@
+[project]
+name = "frontier-intl"
+version = "0.1.0"
+description = "Frontier lab intelligence: ingest lab channels, extract scored insights, write audience reports."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.162.0",
+    "feedparser>=6.0",
+    "httpx>=0.27",
+    "jinja2>=3.1.6",
+    "markdown-it-py>=4.2.0",
+    "openai>=2",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+    "sqlalchemy>=2.0",
+    "trafilatura>=1.12",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+frontier = "frontier_intl.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.15",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/frontier_intl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]  # "." for tests.helpers and tools/
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["notes"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF"]
+# Typographic quotes, dashes and no-break spaces are deliberate: the cleaner and the quote check
+# normalize exactly those characters.
+ignore = ["RUF001", "UP046"]  # UP046: one SchemaT TypeVar is shared by the LLM client's methods
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["frontier_intl", "tests", "tools"]

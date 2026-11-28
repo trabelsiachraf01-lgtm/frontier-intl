@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grade {{ position }}/{{ total }} · Frontier Intel</title>
+  <link rel="stylesheet" href="/static/calibration.css">
+  <style>
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.6rem; align-items: start; }
+    .digest { border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem 1.4rem 1rem; }
+    .digest h1 { font-size: 1.15rem; }
+    .digest h2 { font-size: 1.05rem; margin-top: 1.3rem; }
+    .panel { position: sticky; top: 1rem; display: grid; gap: 1rem; }
+    .dim { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem; }
+    .dim h2 { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 0.4rem; color: var(--muted); }
+    .dim ol { margin: 0 0 0.5rem; padding-left: 1.1rem; font-size: 0.8rem; color: var(--muted); }
+    .scale { display: flex; gap: 0.3rem; }
+    .scale button { flex: 1; font: inherit; font-weight: 700; padding: 0.4rem 0; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+    .scale button:hover { border-color: var(--accent); }
+    .scale button.chosen { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .nav { display: flex; justify-content: space-between; font-size: 0.9rem; }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .panel { position: static; } }
+  </style>
+</head>
+<body>
+<header><strong>Frontier Intel</strong><span class="tag">digest grading</span></header>
+<main style="max-width: 76rem">
+  <div class="lb-progress"><span style="width: {{ (done / total * 100) | round(1) }}%"></span></div>
+  <p class="lb-count">Digest {{ position }} of {{ total }} · {{ done }} graded · read as the <strong>{{ reader }}</strong> reader.
+    Score each dimension; you can't see the model's scores here, on purpose.</p>
+  <div class="layout">
+    <article class="digest">{{ report.markdown | markdown }}</article>
+    <aside class="panel">
+      {% for dimension, anchors in rubric.items() %}
+      <section class="dim">
+        <h2>{{ loop.index }}. {{ dimension }}</h2>
+        <ol reversed>{% for value, text in anchors.items() %}<li value="{{ value }}">{{ text }}</li>{% endfor %}</ol>
+        <form method="post" class="scale">
+          {% for value in range(1, 6) %}
+          <button type="submit" formaction="/{{ position }}?dimension={{ dimension }}&amp;value={{ value }}"
+            class="{% if score and score[dimension] == value %}chosen{% endif %}">{{ value }}</button>
+          {% endfor %}
+        </form>
+      </section>
+      {% endfor %}
+      <p class="nav">
+        {% if position > 1 %}<a href="/{{ position - 1 }}">&larr; Back</a>{% else %}<span></span>{% endif %}
+        {% if position < total %}<a href="/{{ position + 1 }}">Next &rarr;</a>{% endif %}
+      </p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

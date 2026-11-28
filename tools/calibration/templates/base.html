@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Calibration</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='calibration.css') }}">
+</head>
+<body>
+<header>
+  <strong>Frontier Intel</strong> <span class="tag">calibration</span>
+  <nav class="audience" aria-label="Reader">
+    {% for a in audiences %}
+    <a href="/?audience={{ a.key }}" {% if a.key == audience.key %}aria-current="true"{% endif %}>{{ a.title | replace(" briefing", "") }}</a>
+    {% endfor %}
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

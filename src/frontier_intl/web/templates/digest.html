@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Digest{% endblock %}
+{% block content %}
+{% set title, headline, bullets, rest = split(report.markdown) %}
+<p class="meta"><a href="/?audience={{ audience.key }}">&larr; all digests</a> · {{ report.created_at | stamp }}</p>
+{% if alert %}
+{% set sources = alert_sources(alert) %}
+<aside class="card alert">
+  <p><span class="tag">ALERT</span> New since the previous digest:</p>
+  {% if sources %}
+  <ul>
+    {% for s in sources %}<li>{{ s.lab }}: <a href="{{ s.url }}">{{ s.title }}</a></li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="pre">{{ alert.text | urlize }}</p>
+  {% endif %}
+</aside>
+{% endif %}
+<article class="digest">
+  <p class="eyebrow">{{ title }}</p>
+  {% if headline %}<h1 class="headline">{{ headline }}</h1>{% endif %}
+  {% if bullets %}
+  <section class="tldr" aria-label="TL;DR">
+    <p class="hint-tag">If you read nothing else</p>
+    <ul>{% for b in bullets %}<li>{{ b | markdown_inline }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  <div class="digest-body">{{ rest | markdown }}</div>
+</article>
+{% endblock %}

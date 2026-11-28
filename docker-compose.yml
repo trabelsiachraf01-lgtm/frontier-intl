@@ -1,0 +1,17 @@
+# docker compose up --build   ->  http://127.0.0.1:8000
+# The board has no login, so it listens on this machine only. Put it behind your own
+# authentication before changing 127.0.0.1 to 0.0.0.0.
+services:
+  frontier:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - frontier-data:/data
+    restart: unless-stopped
+
+volumes:
+  frontier-data:

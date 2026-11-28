@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Digests{% endblock %}
+{% block content %}
+{% if new_alerts %}
+<section aria-label="New alerts">
+  {% for alert in new_alerts %}
+  {% set sources = alert_sources(alert) %}
+  {% if alert.insight_id %}
+  <article class="card alert material">
+    <p><span class="tag">MATERIAL</span> <span class="meta">{{ alert.created_at | stamp }} · it didn't wait for the digest</span></p>
+    <p class="title">{{ alert.text.split("\n")[0] }}</p>
+    {% for s in sources %}<p class="meta">Source: <a href="{{ s.url }}">{{ s.title }}</a></p>{% endfor %}
+    <p><a class="button" href="/insights?audience={{ audience.key }}#insight-{{ alert.insight_id }}">See why it's flagged</a></p>
+  </article>
+  {% else %}
+  <article class="card alert">
+    <p><span class="tag">NEW ALERT</span> <span class="meta">{{ alert.created_at | stamp }}</span></p>
+    <p class="title">
+      {% if sources %}{{ audience.title }}: {{ sources | length }} new source{{ "" if sources | length == 1 else "s" }}
+      {% else %}{{ audience.title }}{% endif %}
+    </p>
+    {% if sources %}
+    <ul>
+      {% for s in sources %}<li>{{ s.lab }}: <a href="{{ s.url }}">{{ s.title }}</a></li>{% endfor %}
+    </ul>
+    {% else %}
+    <p class="pre">{{ alert.text | urlize }}</p>
+    {% endif %}
+    <p><a class="button" href="/digests/{{ alert.report_id }}">Open the digest</a></p>
+  </article>
+  {% endif %}
+  {% endfor %}
+  <form method="post" action="/alerts/seen?audience={{ audience.key }}">
+    <button type="submit">Mark all as seen</button>
+  </form>
+</section>
+{% endif %}
+
+<h1>{{ audience.title }}s</h1>
+<p class="hint"><span class="hint-tag">Start here</span>
+  One digest a day for this reader, newest first: the headline is the day's story. <span class="tag">ALERT</span>
+  marks a digest that brought sources new since the one before, and that was pushed to Slack and email.
+  Switch reader at the top right; <a href="/insights?audience={{ audience.key }}">Insights</a> shows what each digest was written from.</p>
+{% for report in rows %}
+{% set info = summary(report) %}
+{% set alert = alerts.get(report.id) %}
+<a class="card digest-card" href="/digests/{{ report.id }}">
+  <p class="meta eyebrow">
+    {{ report.created_at | day }}
+    {% if alert %}{% set n = alert_sources(alert) | length %}· <span class="tag">ALERT · {{ n }} new source{{ "" if n == 1 else "s" }}</span>{% endif %}
+  </p>
+  <p class="title">{{ info.title }}</p>
+  <p class="meta">{{ info["items"] }} item{{ "" if info["items"] == 1 else "s" }} · {{ info.sources }} source{{ "" if info.sources == 1 else "s" }}</p>
+</a>
+{% else %}
+<p class="empty">No digests yet. Run <code>uv run frontier report</code>.</p>
+{% endfor %}
+{% endblock %}

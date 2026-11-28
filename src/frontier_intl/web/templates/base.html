@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Frontier Intel</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+</head>
+<body>
+{% set here = request.url.path %}
+<header>
+  <strong>Frontier Intel</strong>
+  <nav>
+    <a href="/?audience={{ audience.key }}" {% if here == "/" or here.startswith("/digests") %}aria-current="page"{% endif %}>Digests</a>
+    <a href="/insights?audience={{ audience.key }}" {% if here.startswith("/insights") %}aria-current="page"{% endif %}>Insights</a>
+    <a href="/register?audience={{ audience.key }}" {% if here.startswith("/register") %}aria-current="page"{% endif %}>Register</a>
+  </nav>
+  <nav class="audience" aria-label="Audience">
+    {% for a in audiences %}
+    <a href="{{ '/?audience=' ~ a.key if here.startswith('/digests') else request.url.include_query_params(audience=a.key) }}"
+       {% if a.key == audience.key %}aria-current="true"{% endif %}>{{ a.title | replace(" briefing", "") }}{% if unseen[a.key] %}<span class="badge" title="New alerts">{{ unseen[a.key] }}</span>{% endif %}</a>
+    {% endfor %}
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

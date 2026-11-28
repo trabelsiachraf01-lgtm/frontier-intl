@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Labelling done{% endblock %}
+{% block content %}
+<div class="lb-progress"><span style="width: {{ (labelled / total * 100) if total else 0 }}%"></span></div>
+<h1>{% if labelled == total and total %}All done for the {{ audience.title | replace(" briefing", "") }} reader{% else %}{{ labelled }} of {{ total }} labelled{% endif %}</h1>
+<p class="meta">Your labels are saved. They are what the judge, Jev and every prompt variant get compared against.</p>
+
+<div class="lb-spread">
+  {% for value, name, hint in scale %}
+  {% set count = spread.get(value, 0) %}
+  <div class="lb-bar">
+    <span class="lb-num v{{ value }}">{{ value }}</span> <span class="lb-bname">{{ name }}</span>
+    <span class="lb-track"><span class="lb-fill v{{ value }}" style="width: {{ (count / labelled * 100) if labelled else 0 }}%"></span></span>
+    <span class="lb-bcount">{{ count }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<p>
+  {% for other in audiences if other.key != audience.key %}
+  <a class="lb-link" href="/?audience={{ other.key }}">Label as the {{ other.title | replace(" briefing", "") }} reader &rarr;</a>
+  {% endfor %}
+  {% if labelled < total %}<a class="lb-link" href="/?audience={{ audience.key }}">Continue where you left off &rarr;</a>{% endif %}
+</p>
+{% endblock %}

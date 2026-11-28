@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h1>Register</h1>
+<p class="hint"><span class="hint-tag">What we track</span>
+  Every lab, person and podcast in <code>config/sources.yaml</code>, one row per channel, with how much it has
+  given us and whether the last poll worked. "official" is the entity's own channel; "mirror" is a third party reporting on it.</p>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Lab</th><th>Source</th><th>Type</th><th>Documents</th><th>Newest</th><th>Last checked</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.lab }}</td>
+      <td>{{ r.source }}</td>
+      <td>{{ "official" if r.official else "mirror" }}</td>
+      <td>{{ r.documents }}</td>
+      <td class="nowrap">{{ (r.latest | day) if r.latest else "–" }}</td>
+      <td class="nowrap">{{ (r.last_checked_at | stamp) if r.last_checked_at else "never" }}</td>
+      <td>{% if r.last_error %}<span class="bad">error: {{ r.last_error }}</span>{% else %}<span class="ok">ok</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

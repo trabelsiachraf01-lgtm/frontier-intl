@@ -1,0 +1,194 @@
+:root {
+  color-scheme: light dark;
+  --muted: color-mix(in srgb, CanvasText 60%, Canvas);
+  --line: color-mix(in srgb, CanvasText 18%, Canvas);
+  --accent: #2a6fdb;
+  --good: #1a7f37;
+  --bad: #c62828;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: Canvas;
+  color: CanvasText;
+}
+a { color: var(--accent); }
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+header nav { display: flex; gap: 1rem; }
+header nav a { text-decoration: none; color: var(--muted); }
+header nav a[aria-current] { color: CanvasText; font-weight: 600; border-bottom: 2px solid var(--accent); }
+header .audience { margin-left: auto; gap: 0.25rem; }
+header .audience a { padding: 0.15rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; }
+header .audience a[aria-current] { background: var(--accent); color: #fff; border-color: var(--accent); }
+main { max-width: 52rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+h1 { font-size: 1.3rem; margin: 1.6rem 0 0.6rem; }
+.meta { color: var(--muted); font-size: 0.88rem; margin: 0.2rem 0; }
+.empty { color: var(--muted); font-style: italic; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 0.7rem 1rem; margin: 0.8rem 0; }
+.card p { margin: 0.4rem 0; }
+.card.alert { border-left: 4px solid var(--accent); }
+.pre { white-space: pre-line; }
+.card.alert ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+.card.alert { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, Canvas); }
+.badge {
+  display: inline-block;
+  min-width: 1.2rem;
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--bad);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+a.button, button {
+  display: inline-block;
+  font: inherit;
+  padding: 0.25rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+button { border-color: var(--line); color: inherit; font-size: 0.9rem; }
+a.digest-card { display: block; color: inherit; text-decoration: none; }
+a.digest-card:hover { border-color: var(--accent); }
+.title { font-size: 1.05rem; font-weight: 600; margin: 0.2rem 0 !important; }
+.tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.05rem 0.4rem;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+}
+.score { font-weight: 600; padding: 0 0.4rem; border-radius: 4px; border: 1px solid var(--line); }
+.score.s4, .score.s5 { border-color: var(--good); color: var(--good); }
+details { margin: 0.4rem 0; }
+summary { cursor: pointer; color: var(--accent); }
+.reason { font-style: italic; }
+.facts { list-style: none; padding-left: 0; margin: 0.4rem 0; }
+.facts .deciding { font-weight: 600; }
+.quote { border-left: 3px solid var(--line); padding-left: 0.7rem; color: var(--muted); }
+.ok { color: var(--good); }
+.bad { color: var(--bad); }
+.filters { display: grid; gap: 0.5rem; margin: 0.8rem 0 1rem; }
+.filter-row { display: flex; gap: 0.75rem; align-items: baseline; }
+.filter-label { flex: 0 0 5rem; color: var(--muted); font-size: 0.85rem; }
+.pills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pills a {
+  padding: 0.1rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.pills a:hover { border-color: var(--accent); }
+.pills a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.list { padding-left: 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.nowrap { white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+.digest h1 { font-size: 1.2rem; }
+.digest h2 { font-size: 1.05rem; margin-top: 1.4rem; }
+code { background: color-mix(in srgb, CanvasText 8%, Canvas); padding: 0 0.3rem; border-radius: 4px; }
+
+/* ---- hints: one line per page on what it is and how to use it ---- */
+.hint {
+  margin: 0.2rem 0 1.1rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 7%, Canvas);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, Canvas);
+  font-size: 0.9rem;
+  color: color-mix(in srgb, CanvasText 82%, Canvas);
+}
+.hint-tag {
+  display: inline-block;
+  margin-right: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+/* ---- insight cards: meter, chips, two opinions side by side ---- */
+.insight-head { display: grid; grid-template-columns: 4.6rem 1fr; gap: 0.9rem; align-items: start; }
+.meter {
+  display: grid;
+  place-items: center;
+  height: 4.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, CanvasText 4%, Canvas);
+  text-align: center;
+}
+.meter b { font-size: 1.35rem; line-height: 1; }
+.meter span { font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.meter.passes { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, Canvas); }
+.meter.passes b { color: var(--good); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0 0 0.3rem !important; }
+.chip {
+  font-size: 0.75rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.chip.lab { color: CanvasText; font-weight: 600; }
+.chip.sticker { border-color: var(--good); color: var(--good); font-weight: 600; }
+.insight-text { font-size: 1.02rem; margin: 0.2rem 0 !important; }
+.insight summary { font-size: 0.9rem; margin-top: 0.3rem; }
+.opinions { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.7rem; margin: 0.6rem 0; }
+.opinion { border: 1px solid var(--line); border-radius: 8px; padding: 0.55rem 0.75rem; }
+.opinion h3 { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.3rem; }
+.facts li { margin: 0 0 0.45rem; font-size: 0.9rem; }
+.facts .q { display: block; font-weight: 400; }
+.facts .deciding .q { font-weight: 600; }
+.bar { display: block; height: 5px; margin: 0.15rem 0; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.facts .deciding .bar i { background: var(--good); }
+.math { font-size: 0.82rem; }
+
+/* ---- the digest: headline, TL;DR box, readable body, quiet sources ---- */
+.digest { max-width: 42rem; }
+.digest .headline { font-size: 1.65rem; line-height: 1.25; margin: 0.3rem 0 1rem; }
+.tldr {
+  margin: 0 0 1.4rem;
+  padding: 0.75rem 1rem 0.4rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--accent) 7%, Canvas);
+}
+.tldr ul { margin: 0.3rem 0 0.4rem; padding-left: 1.1rem; }
+.tldr li { margin: 0.3rem 0; }
+.digest-body { font-size: 1.02rem; }
+.digest-body h2 { font-size: 1.15rem; line-height: 1.35; margin: 1.8rem 0 0.4rem; }
+.digest-body p { margin: 0.55rem 0; }
+.digest-body h2 + p + p + p, .digest-body p:has(> strong:first-child) { margin-top: 0.55rem; }
+.digest-body h2:last-of-type, .digest-body h2:last-of-type ~ ol { font-size: 0.85rem; color: var(--muted); }
+.digest-body h2:last-of-type { text-transform: uppercase; letter-spacing: 0.05em; }
+@media (max-width: 540px) {
+  .insight-head { grid-template-columns: 1fr; }
+  .meter { height: auto; padding: 0.4rem; grid-auto-flow: column; justify-content: start; gap: 0.5rem; }
+  .digest .headline { font-size: 1.35rem; }
+}
+
+.card.alert.material { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 7%, Canvas); }
+.card.alert.material .tag { background: var(--bad); }

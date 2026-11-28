@@ -1,0 +1,323 @@
+# Who we track. Synced into the `labs` and `sources` tables on every ingest.
+#
+# kind: how the source is read (default rss); see pipeline/ingest/sources.py.
+#   rss          fetch_articles: false keeps the feed's own text; reader: true fetches each
+#                article through Jina Reader; doc_kind labels what the feed text is.
+#   sitemap      include: URL substrings to crawl; exclude: exact paths to skip. For sites without a feed.
+#   huggingface  an org's model list; each model card becomes a document.
+#   github       a repo's releases and merged PRs, one document per finished day.
+# official: false means a third party produces the source; citations still point at the original.
+# skip_title: case-insensitive substrings that are noise; filtered before any fetch or LLM spend.
+# days: a shorter window than the run's default, for busy sources.
+# type (on a lab): lab (default), person or podcast. about: one line on who it is, shown to the extractor.
+
+labs:
+  - slug: openai
+    name: OpenAI
+    website: https://openai.com
+    sources:
+      # Papers and preprints with an author at this lab, from OpenAlex's affiliation index.
+      - name: Papers (OpenAlex)
+        url: https://api.openalex.org/works?filter=institutions.ror:https://ror.org/05wx9n238
+        kind: openalex
+        official: true
+      # robots.txt allows crawling, but a bot wall answers 403 to every non-browser client.
+      # The reader fetches the page for us; without it OpenAI is headlines only.
+      - name: OpenAI News
+        url: https://openai.com/news/rss.xml
+        official: true
+        reader: true
+      - name: Codex on GitHub
+        url: https://github.com/openai/codex
+        kind: github
+        official: true
+        days: 14
+
+  - slug: anthropic
+    name: Anthropic
+    website: https://www.anthropic.com
+    sources:
+      # Papers and preprints with an author at this lab, from OpenAlex's affiliation index.
+      - name: Papers (OpenAlex)
+        url: https://api.openalex.org/works?filter=institutions.ror:https://ror.org/056y0v115
+        kind: openalex
+        official: true
+      # No feed. The sitemap's lastmod dates move on every redeploy, so pages are dated from
+      # their own metadata and the crawler remembers what it has seen.
+      - name: Anthropic website
+        url: https://www.anthropic.com/sitemap.xml
+        kind: sitemap
+        official: true
+        include:
+          - /news/
+          - /research/
+          - /engineering/
+        exclude:  # category pages that list articles; the articles themselves are crawled
+          - /news/announcements
+          - /news/features
+          - /news/partnerships
+          - /news/product
+          - /news/safeguards
+          - /news/security
+
+  - slug: google-deepmind
+    name: Google DeepMind
+    website: https://deepmind.google
+    sources:
+      # Papers and preprints with an author at this lab, from OpenAlex's affiliation index.
+      - name: Papers (OpenAlex)
+        url: https://api.openalex.org/works?filter=institutions.ror:https://ror.org/00971b260
+        kind: openalex
+        official: true
+      - name: Google DeepMind Blog
+        url: https://deepmind.google/blog/rss.xml
+        official: true
+
+  - slug: mistral
+    name: Mistral AI
+    website: https://mistral.ai
+    sources:
+      # Papers and preprints with an author at this lab, from OpenAlex's affiliation index.
+      - name: Papers (OpenAlex)
+        url: https://api.openalex.org/works?filter=institutions.ror:https://ror.org/05w9p7918
+        kind: openalex
+        official: true
+      - name: Mistral News
+        url: https://mistral.ai/rss.xml
+        official: true
+
+  - slug: nvidia
+    name: NVIDIA
+    website: https://blogs.nvidia.com
+    sources:
+      # Papers and preprints with an author at this lab, from OpenAlex's affiliation index.
+      - name: Papers (OpenAlex)
+        url: https://api.openalex.org/works?filter=institutions.ror:https://ror.org/03jdj4y14
+        kind: openalex
+        official: true
+      - name: NVIDIA Blog
+        url: https://blogs.nvidia.com/feed/
+        official: true
+        skip_title:
+          - GFN Thursday
+          - GeForce NOW
+
+  # Open-weight labs. No usable feeds: their technical reports go to arXiv under the team name
+  # (an exact author match, so no name collision to resolve) and their releases to Hugging Face.
+  - slug: deepseek
+    name: DeepSeek
+    website: https://www.deepseek.com
+    sources:
+      - name: DeepSeek arXiv papers
+        url: http://export.arxiv.org/api/query?search_query=au:%22DeepSeek-AI%22&sortBy=submittedDate&sortOrder=descending&max_results=10
+        official: true
+        fetch_articles: false
+        doc_kind: paper
+      - name: DeepSeek models on Hugging Face
+        url: https://huggingface.co/api/models?author=deepseek-ai&sort=createdAt&direction=-1&limit=30
+        kind: huggingface
+        official: true
+        skip_title: [FP8, BF16, GGUF, AWQ]
+
+  - slug: alibaba-qwen
+    name: Alibaba (Qwen)
+    website: https://qwen.ai
+    sources:
+      - name: Qwen arXiv papers
+        url: http://export.arxiv.org/api/query?search_query=au:%22Qwen+Team%22&sortBy=submittedDate&sortOrder=descending&max_results=10
+        official: true
+        fetch_articles: false
+        doc_kind: paper
+      - name: Qwen models on Hugging Face
+        url: https://huggingface.co/api/models?author=Qwen&sort=createdAt&direction=-1&limit=30
+        kind: huggingface
+        official: true
+        skip_title: [FP8, BF16, GGUF, AWQ, GPTQ, Int4, Int8, MLX]
+
+  # Z.ai's blog is a JavaScript app with no text in the page; its model cards carry the same
+  # announcement as plain text.
+  - slug: z-ai
+    name: Z.ai
+    website: https://z.ai
+    sources:
+      - name: Z.ai models on Hugging Face
+        url: https://huggingface.co/api/models?author=zai-org&sort=createdAt&direction=-1&limit=30
+        kind: huggingface
+        official: true
+        skip_title: [FP8, BF16, GGUF, AWQ]
+
+  # Open-source agent harnesses: what ships in them is what the AI team can adopt next week.
+  - slug: opencode
+    name: opencode
+    website: https://opencode.ai
+    sources:
+      - name: opencode on GitHub
+        url: https://github.com/anomalyco/opencode
+        kind: github
+        official: true
+        days: 14
+
+  - slug: nous-research
+    name: Nous Research
+    website: https://nousresearch.com
+    sources:
+      - name: Hermes Agent on GitHub
+        url: https://github.com/NousResearch/hermes-agent
+        kind: github
+        official: true
+        days: 14
+
+  # People. One entity per person: everything they publish hangs off it, so a blog, a newsletter
+  # and their papers are one identity, and what they say is attributed to them, not to their
+  # employer. `about` is shown to the extractor. Who counts as key: people whose own words
+  # move how labs and engineers think, who publish in the open, and whose channel
+  # we can read. Leaders at labs (Altman, Amodei) are here too: they speak outside the lab
+  # blog, and a personal essay is a different kind of source than an official post.
+  - slug: andrej-karpathy
+    name: Andrej Karpathy
+    type: person
+    about: Founder of Eureka Labs; formerly a founding member of OpenAI and Tesla's head of AI. Writes about how LLMs are built and used.
+    sources:
+      - name: Karpathy's blog
+        url: https://karpathy.bearblog.dev/feed/
+        official: true
+
+  - slug: andrew-ng
+    name: Andrew Ng
+    type: person
+    about: Founder of DeepLearning.AI and AI Fund, co-founder of Coursera. The Batch is DeepLearning.AI's weekly newsletter; each issue opens with his letter.
+    sources:
+      # No feed: crawled from the sitemap, one page per issue.
+      - name: The Batch
+        url: https://www.deeplearning.ai/sitemap.xml
+        kind: sitemap
+        official: true
+        include:
+          - /the-batch/issue-
+
+  - slug: mustafa-suleyman
+    name: Mustafa Suleyman
+    type: person
+    about: CEO of Microsoft AI, co-founder of DeepMind and Inflection. Writes essays on superintelligence and AI safety.
+    sources:
+      - name: Mustafa Suleyman's essays
+        url: https://mustafa-suleyman.ai/sitemap.xml
+        kind: sitemap
+        official: true
+        include:
+          - mustafa-suleyman.ai/
+
+  - slug: dario-amodei
+    name: Dario Amodei
+    type: person
+    about: CEO and co-founder of Anthropic. His essays set out Anthropic's view on AI progress, safety and export controls.
+    sources:
+      - name: Dario Amodei's essays
+        url: https://www.darioamodei.com/sitemap.xml
+        kind: sitemap
+        official: true
+        include:
+          - /post/
+
+  - slug: sam-altman
+    name: Sam Altman
+    type: person
+    about: CEO of OpenAI.
+    sources:
+      - name: Sam Altman's blog
+        url: https://blog.samaltman.com/posts.atom
+        official: true
+        fetch_articles: false
+
+  - slug: jack-clark
+    name: Jack Clark
+    type: person
+    about: Co-founder of Anthropic and head of policy. Writes Import AI, a weekly newsletter on research and policy.
+    sources:
+      - name: Import AI
+        url: https://importai.substack.com/feed
+        official: true
+        fetch_articles: false
+
+  - slug: nathan-lambert
+    name: Nathan Lambert
+    type: person
+    about: Researcher at Ai2 working on open models and post-training. Writes Interconnects on the open-model ecosystem and the labs' strategies.
+    sources:
+      - name: Interconnects
+        url: https://www.interconnects.ai/feed
+        official: true
+        fetch_articles: false
+
+  - slug: sebastian-raschka
+    name: Sebastian Raschka
+    type: person
+    about: Independent LLM researcher and author of "Build a Large Language Model From Scratch". Writes technical breakdowns of new architectures and training methods.
+    sources:
+      - name: Ahead of AI
+        url: https://magazine.sebastianraschka.com/feed
+        official: true
+        fetch_articles: false
+
+  - slug: simon-willison
+    name: Simon Willison
+    type: person
+    about: Independent developer, co-creator of Django and creator of Datasette. A widely read practitioner on LLM tools, coding agents and prompt injection.
+    sources:
+      # The long posts only; his "everything" feed is mostly one-line quotes and links.
+      - name: Simon Willison's weblog
+        url: https://simonwillison.net/atom/entries/
+        official: true
+        fetch_articles: false
+
+  - slug: hamel-husain
+    name: Hamel Husain
+    type: person
+    about: Independent ML engineer who teaches LLM evaluation, including LLM-as-judge, error analysis and observability for production systems.
+    sources:
+      - name: Hamel's blog
+        url: https://hamel.dev/index.xml
+        official: true
+        fetch_articles: false
+
+  # Podcasts: a third party's words, so official: false. The guest is in the episode title and
+  # text. Dwarkesh's feed carries full transcripts; the others carry show notes.
+  - slug: dwarkesh
+    name: Dwarkesh Podcast
+    website: https://www.dwarkesh.com
+    sources:
+      - name: Dwarkesh Podcast
+        url: https://www.dwarkesh.com/feed
+        official: false
+        fetch_articles: false
+        doc_kind: podcast
+
+  - slug: latent-space
+    name: Latent Space
+    website: https://www.latent.space
+    sources:
+      - name: Latent Space
+        url: https://www.latent.space/feed
+        official: false
+        fetch_articles: false
+        doc_kind: podcast
+
+  - slug: cognitive-revolution
+    name: The Cognitive Revolution
+    website: https://www.cognitiverevolution.ai
+    sources:
+      - name: The Cognitive Revolution
+        url: https://feeds.megaphone.fm/RINTP3108857801
+        official: false
+        fetch_articles: false
+        doc_kind: podcast
+
+  - slug: mlst
+    name: Machine Learning Street Talk
+    website: https://mlst.ai
+    sources:
+      - name: Machine Learning Street Talk
+        url: https://anchor.fm/s/1e4a0eac/podcast/rss
+        official: false
+        fetch_articles: false
+        doc_kind: podcast
